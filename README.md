@@ -1,62 +1,47 @@
 # Student Management System
 
-A simple C++ console-based student management application that allows users to add, update, view, search, mark attendance for, and delete student records.
+A C++ console application for managing student records, academic marks, and attendance in a simple menu-driven system.
 
 ## Project Overview
 
-This project was developed as a second-semester C++ project for the College of Information Technology and Engineering. It demonstrates concepts such as:
+This project was developed as a second-semester C++ assignment. 
+    It demonstrates the use of:
 
-- Classes and objects
-- Inheritance
-- File handling
-- Exception handling
-- Vectors and STL
-- Input validation
-- Menu-driven console application design
+- Object-Oriented Programming with classes and encapsulation
+- File handling for persistent storage
+- Input validation and exception handling
+- Vectors and STL containers
+- A menu-driven console user interface
 
 ## Features
 
 - Add new student records
-- Update existing student information
-- View all student records
+- Update student ID, name, marks, or attendance
+- View all students in tabular format
 - Search a student by ID
-- Mark attendance for all students
+- Mark attendance for each student
 - Delete a student record
-- Save and load data from a text file
+- Automatically save and load data from students.txt
 
-## Files
+## Project Structure
 
-- StudentManagement.cpp - Main source code for the application
-- students.txt - Text file used to store student records
-- README.md - Project documentation
+The current implementation is contained in a single C++ source file:
+
+- StudentManagement.cpp - all classes, menu logic, validation, search, file I/O, and attendance handling
+- students.txt - persistent student data storage
 
 ## How to Run
 
-### On Windows (using g++)
-
-1. Open the project folder in a terminal.
-2. Compile the program:
+Compile and run the program from the project folder:
 
 ```bash
-g++ StudentManagement.cpp -o StudentManagement
-```
-
-3. Run the program:
-
-```bash
-StudentManagement.exe
-```
-
-### On Linux/macOS
-
-```bash
-g++ StudentManagement.cpp -o StudentManagement
-./StudentManagement
+g++ -std=c++17 -Wall -O2 StudentManagement.cpp -o student_mgmt
+./student_mgmt
 ```
 
 ## Menu Options
 
-When the program starts, you will see a menu with these options:
+When the program starts, the following menu appears:
 
 1. Add Student
 2. Update Student
@@ -66,11 +51,19 @@ When the program starts, you will see a menu with these options:
 6. Delete Student
 7. Exit
 
+## Data Rules
+
+- Each student must have a unique positive ID.
+- Student names cannot be empty and cannot contain the pipe character `|`.
+- Marks must be between 0 and 100.
+- Attendance is stored as attended days vs total days.
+- Records are saved to students.txt when updates are made or when the program exits.
+
 ## Notes
 
-- Student data is stored in students.txt.
-- Each student must have a unique ID.
-- Attendance is recorded as attended days out of total days.
+- The project stores all student records in a pipe-delimited text file.
+- Attendance is calculated as a percentage for display.
+- The program uses vector-based in-memory storage and loads the saved data automatically on startup.
 
 ## Author
 
@@ -79,3 +72,11 @@ When the program starts, you will see a menu with these options:
 ## Course
 
 - BCA-IT 2nd Semester
+
+## College
+
+- College of Information Technology and Engineering
+
+## University
+
+- Purbanchal University

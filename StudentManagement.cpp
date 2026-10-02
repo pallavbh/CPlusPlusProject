@@ -18,39 +18,16 @@
 using namespace std;
 
 // ==========================================
-// MODULE: Namespaces & Templates (Unit 10)
+// CLASS DEFINITION & ENCAPSULATION MODULE
 // ==========================================
-namespace AcademicUtility {
-    template <typename T>
-    void printNotice(const T& msg) {
-        cout << "[NOTICE]: " << msg << endl;
-    }
-}
-
-class Student;
-
-// ==========================================
-// MODULE: Base Class for Inheritance (Unit 7)
-// ==========================================
-class UserProfile {
-protected:
-    string role;
-public:
-    UserProfile(string r = "Student") : role(r) {}
-    virtual ~UserProfile() {}
-
-    virtual void showRole() const = 0;
-};
-
-// ==========================================
-// MODULE: Student Class Definition (Units 4, 5, 6, 7, 8)
-// ==========================================
-class Student : public UserProfile {
+class Student {
 private:
+    // Private data members (Encapsulation: protecting data from direct outside modification)
     int id, attendedDays, totalDays;
     string name;
     float marks;
 
+    // Helper method to automatically compute letter grades based on marks
     inline char calculateGrade() const {
         if (marks >= 90) return 'A';
         else if (marks >= 80) return 'B';
@@ -60,10 +37,12 @@ private:
     }
 
 public:
+    // Default and Parameterized Constructor
     Student(int studentId = 0, string n = "", float m = 0.0f, int att = 0, int tot = 0) 
-        : UserProfile("Student"), id(studentId), name(n), marks(m), attendedDays(att), totalDays(tot) {}
+        : id(studentId), name(n), marks(m), attendedDays(att), totalDays(tot) {}
 
-    Student(const Student& other) : UserProfile(other.role) {
+    // Copy Constructor
+    Student(const Student& other) {
         id = other.id;
         name = other.name;
         marks = other.marks;
@@ -71,18 +50,17 @@ public:
         totalDays = other.totalDays;
     }
 
+    // Destructor
     ~Student() {}
 
-    void setInfo(int newId) { id = newId; }
-    void setInfo(string newName) { name = newName; }
-    void setInfo(float newMarks) { marks = newMarks; }
-
+    // Getter methods (Accessors) to safely retrieve private data
     int getId() const { return id; }
     string getName() const { return name; }
     float getMarks() const { return marks; }
     int getAttendedDays() const { return attendedDays; }
     int getTotalDays() const { return totalDays; }
 
+    // Setter methods (Mutators) with exception handling for data validation
     void setId(int studentId) { 
         if (studentId <= 0) throw invalid_argument("ID must be positive.");
         id = studentId; 
@@ -90,6 +68,7 @@ public:
     
     void setName(const string& n) { 
         if (n.empty()) throw invalid_argument("Name cannot be blank.");
+        if (n.find('|') != string::npos) throw invalid_argument("Name cannot contain the '|' character.");
         name = n; 
     }
     
@@ -104,6 +83,7 @@ public:
         totalDays = tot;
     }
 
+    // Function to record daily attendance status
     void recordAttendance(bool present) {
         totalDays++;
         if (present) {
@@ -111,10 +91,7 @@ public:
         }
     }
 
-    void showRole() const override {
-        cout << "Role: Active Institutional Student\n";
-    }
-
+    // Display basic student row in tabular format
     void display() const {
         float pct = (totalDays > 0) ? ((float)attendedDays / totalDays) * 100 : 0;
         cout << left << setw(8) << id
@@ -124,6 +101,7 @@ public:
              << attendedDays << "/" << totalDays << " (" << fixed << setprecision(1) << pct << "%)\n";
     }
 
+    // Display detailed student profile
     void displayDetailed() const {
         float pct = (totalDays > 0) ? ((float)attendedDays / totalDays) * 100 : 0;
         cout << "\nStudent Found:\n";
@@ -133,28 +111,34 @@ public:
         cout << "Grade: " << calculateGrade() << "\n";
         cout << "Attendance: " << attendedDays << "/" << totalDays << " (" << fixed << setprecision(1) << pct << "%)\n";
     }
-
-    friend ofstream& operator<<(ofstream& out, const Student& s) {
-        out << s.id << "|" << s.name << "|" << s.marks << "|" << s.attendedDays << "|" << s.totalDays;
-        return out;
-    }
-
-    friend void printSummaryBadge(const Student& s);
 };
 
+// Friend-like helper function for printing a quick ID/Name summary badge
 void printSummaryBadge(const Student& s) {
-    cout << "[BADGE] ID: " << s.id << " | Name: " << s.name << endl;
+    cout << "[BADGE] ID: " << s.getId() << " | Name: " << s.getName() << endl;
 }
 
+// Global data structures for in-memory storage and file persistence
 vector<Student> students;
 const string FILENAME = "students.txt";
 
-auto findStudent(int id) {
-    return find_if(students.begin(), students.end(), [id](const Student& s) {
-        return s.getId() == id;
-    });
+// ==========================================
+// SEARCH ALGORITHM MODULE
+// ==========================================
+// Linear search function using a standard iterator loop to find a student by ID
+vector<Student>::iterator findStudent(int id) {
+    for (auto it = students.begin(); it != students.end(); ++it) {
+        if (it->getId() == id) {
+            return it;
+        }
+    }
+    return students.end(); // Returns end iterator if not found
 }
 
+// ==========================================
+// ROBUST INPUT VALIDATION MODULE
+// ==========================================
+// Handles bad integer inputs to prevent infinite loops
 int getValidInt(const string& prompt, int minVal = numeric_limits<int>::min(), int maxVal = numeric_limits<int>::max()) {
     int val;
     cout << prompt;
@@ -166,28 +150,38 @@ int getValidInt(const string& prompt, int minVal = numeric_limits<int>::min(), i
     return val;
 }
 
+// Ensures full names are not empty and do not contain restricted delimiters
 string getValidName(const string& prompt) {
     string name;
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << prompt;
     getline(cin, name);
-    while (name.find_first_not_of(' ') == string::npos) {
-        cout << "Name cannot be empty. " << prompt;
+    while (name.find_first_not_of(' ') == string::npos || name.find('|') != string::npos) {
+        if (name.find('|') != string::npos) {
+            cout << "Name cannot contain the '|' character. " << prompt;
+        } else {
+            cout << "Name cannot be empty. " << prompt;
+        }
         getline(cin, name);
     }
     return name;
 }
 
+// ==========================================
+// FILE HANDLING MODULE (Persistence)
+// ==========================================
+// Appends a single newly added student record to the text file
 void appendToFile(const Student& s) {
     ofstream outFile(FILENAME, ios::app);
     if (!outFile) {
         cout << "Error: Could not open file for writing.\n";
         return;
     }
-    outFile << s << "\n";
+    outFile << s.getId() << "|" << s.getName() << "|" << s.getMarks() << "|" << s.getAttendedDays() << "|" << s.getTotalDays() << "\n";
     outFile.close();
 }
 
+// Overwrites and saves the entire vector list to the file (used after updates/deletions)
 void saveToFile() {
     ofstream outFile(FILENAME);
     if (!outFile) {
@@ -195,14 +189,15 @@ void saveToFile() {
         return;
     }
     for (const auto& s : students) {
-        outFile << s << "\n";
+        outFile << s.getId() << "|" << s.getName() << "|" << s.getMarks() << "|" << s.getAttendedDays() << "|" << s.getTotalDays() << "\n";
     }
     outFile.close();
 }
 
+// Reads saved text data line by line and populates the vector upon program startup
 void loadFromFile() {
     ifstream inFile(FILENAME);
-    if (!inFile) return;
+    if (!inFile) return; // Exit if file doesn't exist yet
 
     students.clear();
     string line;
@@ -212,6 +207,7 @@ void loadFromFile() {
         stringstream ss(line);
         string idStr, name, marksStr, attStr, totStr;
 
+        // Parse pipe-delimited values
         if (getline(ss, idStr, '|') &&
             getline(ss, name, '|') &&
             getline(ss, marksStr, '|') &&
@@ -225,17 +221,23 @@ void loadFromFile() {
                 int tot = stoi(totStr);
                 students.emplace_back(id, name, marks, att, tot);
             } catch (...) {
-                continue;
+                continue; // Skip corrupted lines safely
             }
         }
     }
     inFile.close();
 }
 
+// ==========================================
+// CORE BUSINESS LOGIC MODULE (CRUD Operations)
+// ==========================================
+
+// 1. Add new student record
 void addRecord() {
     string name = getValidName("Enter Full Name: ");
     int id = getValidInt("Enter Unique ID for " + name + ": ", 1);
 
+    // Check for ID duplication
     if (findStudent(id) != students.end()) {
         cout << "Error: Student ID already exists! Each student needs a unique ID.\n";
         return;
@@ -253,12 +255,13 @@ void addRecord() {
         Student newStudent(id, name, marks, 0, 0);
         students.push_back(newStudent);
         appendToFile(newStudent);
-        AcademicUtility::printNotice("Record added successfully!");
+        cout << "[NOTICE]: Record added successfully!\n";
     } catch (const exception& e) {
         cout << "Error caught: " << e.what() << "\n";
     }
 }
 
+// 2. Update existing student record
 void updateRecord() {
     if (students.empty()) {
         cout << "\nNo records found to update.\n";
@@ -317,6 +320,7 @@ void updateRecord() {
     }
 }
 
+// 3. View all student records in table format
 void displayRecords() {
     if (students.empty()) {
         cout << "\nNo records found.\n";
@@ -331,6 +335,7 @@ void displayRecords() {
     }
 }
 
+// 4. Search specific student by ID
 void searchRecord() {
     if (students.empty()) {
         cout << "\nNo records found.\n";
@@ -348,6 +353,7 @@ void searchRecord() {
     }
 }
 
+// 5. Mark daily attendance for all students
 void markAttendance() {
     if (students.empty()) {
         cout << "\nNo students found.\n";
@@ -363,6 +369,7 @@ void markAttendance() {
     cout << "Attendance updated.\n";
 }
 
+// 6. Delete student record by ID
 void deleteRecord() {
     if (students.empty()) {
         cout << "\nNo records found.\n";
@@ -374,22 +381,22 @@ void deleteRecord() {
     
     if (it != students.end()) {
         cout << "Deleting student: " << it->getName() << " (ID: " << it->getId() << ")\n";
-        students.erase(it);
-        
-        for (size_t i = 0; i < students.size(); ++i) {
-            students[i].setId(i + 1);
-        }
-        
-        saveToFile();
-        cout << "Deleted successfully and remaining student IDs automatically re-indexed!\n";
+        students.erase(it); // Safely removes element from vector
+        saveToFile();       // Sync changes to text file
+        cout << "Deleted successfully!\n";
     } else {
         cout << "Student ID not found.\n";
     }
 }
 
+// ==========================================
+// MAIN CONTROL LOOP MODULE
+// ==========================================
 int main() {
+    // Step 1: Load previous data from text file upon startup
     loadFromFile();
 
+    // Step 2: Main application menu loop
     while (true) {
         cout << "\n--- Student Management System ---\n";
         cout << "1. Add Student\n"
@@ -402,12 +409,14 @@ int main() {
              
         int choice = getValidInt("Choice: ", 1, 7);
 
+        // Step 3: Handle exit option safely
         if (choice == 7) {
             saveToFile();
             cout << "Thank you for using Student Management System. Records saved to " << FILENAME << ".\n";
             break;
         }
 
+        // Step 4: Route menu choice to corresponding functions via switch-case
         switch(choice) {
             case 1: addRecord(); break;
             case 2: updateRecord(); break;
@@ -417,5 +426,5 @@ int main() {
             case 6: deleteRecord(); break;
         }
     }
-    return 0;
+    return 0; // Program terminated successfully
 }
