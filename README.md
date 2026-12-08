@@ -67,7 +67,9 @@ When the program starts, the following menu appears:
 
 ## Author
 
+- Jenish Bhandari
 - Pallav Bhattarai
+- Unish Rizal
 
 ## Course
 

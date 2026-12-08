@@ -1,5 +1,5 @@
 /* 
-    Project Members: Pallav Bhattarai
+    Project Members: Jenish BHandari, Pallav Bhattarai, Unish Rizal
     Course: BCA-IT { 2nd Semester }
     Project: Comprehensive Student Management & Attendance System
     College: College of Information Technology and Engineering
